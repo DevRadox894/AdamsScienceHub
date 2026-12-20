@@ -99,6 +99,7 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var keyDb = scope.ServiceProvider.GetRequiredService<DataProtectionKeyContext>();
+    var keyDb = scope.ServiceProvider.GetRequiredService<DataProtectionKeyContext>();
 
     db.Database.Migrate();
     keyDb.Database.Migrate();
@@ -142,6 +143,38 @@ else
     }
 
     db.Database.Migrate();
+
+    // Data-protection keys are also stored in the shared PostgreSQL database.
+    // Baseline older deployments that already have this table, then apply any
+    // missing key-table migrations so anti-forgery tokens can be generated.
+    var keyConnection = keyDb.Database.GetDbConnection();
+    await keyConnection.OpenAsync();
+    await using (var keyCommand = keyConnection.CreateCommand())
+    {
+        keyCommand.CommandText = """
+            CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+                "MigrationId" character varying(150) NOT NULL,
+                "ProductVersion" character varying(32) NOT NULL,
+                CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+            );
+
+            INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+            SELECT migration."MigrationId", migration."ProductVersion"
+            FROM (VALUES
+                ('20251216003813_InitialDataProtectionMigration', '10.0.0'),
+                ('20260130015350_InitialDataProtection', '10.0.0'),
+                ('20260225101057_FixPendingKeys', '10.0.0')
+            ) AS migration("MigrationId", "ProductVersion")
+            WHERE EXISTS (
+                SELECT 1 FROM information_schema.tables
+                WHERE table_schema = 'public' AND table_name = 'DataProtectionKeys'
+            )
+            ON CONFLICT ("MigrationId") DO NOTHING;
+            """;
+        await keyCommand.ExecuteNonQueryAsync();
+    }
+
+    keyDb.Database.Migrate();
     Console.WriteLine("Production application migrations applied.");
 }
 
