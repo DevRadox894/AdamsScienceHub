@@ -157,9 +157,15 @@ else
                           AND table_name = 'Users'
                           AND column_name = 'AcademicProfileCompleted'
                     ) <> 'boolean' THEN
+                        -- Legacy SQLite-style PostgreSQL columns can retain a numeric
+                        -- default (0), which PostgreSQL cannot cast automatically.
+                        ALTER TABLE "Users"
+                        ALTER COLUMN "AcademicProfileCompleted" DROP DEFAULT;
                         ALTER TABLE "Users"
                         ALTER COLUMN "AcademicProfileCompleted" TYPE boolean
                         USING ("AcademicProfileCompleted" <> 0);
+                        ALTER TABLE "Users"
+                        ALTER COLUMN "AcademicProfileCompleted" SET DEFAULT FALSE;
                     END IF;
 
                     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
