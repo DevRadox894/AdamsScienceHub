@@ -49,7 +49,7 @@ namespace AdamsScienceHub.Migrations
 
                     b.HasIndex("SubjectId");
 
-                    b.ToTable("Materials");
+                    b.ToTable("Materials", (string)null);
                 });
 
             modelBuilder.Entity("AdamsScienceHub.Models.Question", b =>
@@ -92,7 +92,7 @@ namespace AdamsScienceHub.Migrations
 
                     b.HasIndex("SubjectId");
 
-                    b.ToTable("Questions");
+                    b.ToTable("Questions", (string)null);
                 });
 
             modelBuilder.Entity("AdamsScienceHub.Models.Subject", b =>
@@ -113,7 +113,7 @@ namespace AdamsScienceHub.Migrations
 
                     b.HasKey("SubjectId");
 
-                    b.ToTable("Subjects");
+                    b.ToTable("Subjects", (string)null);
                 });
 
             modelBuilder.Entity("AdamsScienceHub.Models.User", b =>
@@ -156,7 +156,7 @@ namespace AdamsScienceHub.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("AdamsScienceHub.Models.UserSubjectProgress", b =>
@@ -179,7 +179,7 @@ namespace AdamsScienceHub.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserSubjectProgress");
+                    b.ToTable("UserSubjectProgress", (string)null);
                 });
 
             modelBuilder.Entity("QuizResult", b =>
@@ -218,7 +218,7 @@ namespace AdamsScienceHub.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("QuizResults");
+                    b.ToTable("QuizResults", (string)null);
                 });
 
             modelBuilder.Entity("AdamsScienceHub.Models.Material", b =>

@@ -34,7 +34,8 @@ if (builder.Environment.IsDevelopment())
 else
 {
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+            .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
     builder.Services.AddDbContext<DataProtectionKeyContext>(options =>
      options.UseNpgsql(builder.Configuration.GetConnectionString("DataProtectionKeyContext"))
