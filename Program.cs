@@ -151,6 +151,17 @@ else
                     ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "InstitutionType" text NULL;
                     ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "IntendedCourse" text NULL;
 
+                    IF (
+                        SELECT data_type FROM information_schema.columns
+                        WHERE table_schema = 'public'
+                          AND table_name = 'Users'
+                          AND column_name = 'AcademicProfileCompleted'
+                    ) <> 'boolean' THEN
+                        ALTER TABLE "Users"
+                        ALTER COLUMN "AcademicProfileCompleted" TYPE boolean
+                        USING ("AcademicProfileCompleted" <> 0);
+                    END IF;
+
                     INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
                     VALUES ('20261220230125_AcademicProfileAndJambFlow', '10.0.0')
                     ON CONFLICT ("MigrationId") DO NOTHING;
