@@ -138,6 +138,24 @@ else
                 WHERE table_schema = 'public' AND table_name = 'Subjects'
             )
             ON CONFLICT ("MigrationId") DO NOTHING;
+
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1 FROM information_schema.tables
+                    WHERE table_schema = 'public' AND table_name = 'Users'
+                ) THEN
+                    ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "AcademicLevel" text NULL;
+                    ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "AcademicProfileCompleted" boolean NOT NULL DEFAULT FALSE;
+                    ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "InstitutionName" text NULL;
+                    ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "InstitutionType" text NULL;
+                    ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "IntendedCourse" text NULL;
+
+                    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+                    VALUES ('20261220230125_AcademicProfileAndJambFlow', '10.0.0')
+                    ON CONFLICT ("MigrationId") DO NOTHING;
+                END IF;
+            END $$;
             """;
         await command.ExecuteNonQueryAsync();
     }
