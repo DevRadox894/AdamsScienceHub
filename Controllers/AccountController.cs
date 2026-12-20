@@ -216,7 +216,7 @@ namespace AdamsScienceHub.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AcademicProfile(User profile)
+        public async Task<IActionResult> AcademicProfile(AcademicProfileInput profile)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!int.TryParse(userId, out var id)) return RedirectToAction("Login");
