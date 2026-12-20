@@ -1,190 +1,22 @@
-﻿@model AdamsScienceHub.Models.User
-
-@using Microsoft.AspNetCore.Authorization
+@model AdamsScienceHub.Models.User
 @using AdamsScienceHub.Models
 @{
-    ViewData["Title"] = "User Dashboard";
-    Layout = "_Layout";
-
-
+    ViewData["Title"] = "My learning dashboard";
     ViewData["IsUserDashboard"] = true;
-    // Extract first name
-    var fullName = Model.FullName?.Trim() ?? "";
+    var fullName = Model.FullName?.Trim() ?? "Learner";
     var firstName = fullName.Contains(" ") ? fullName.Split(' ')[0] : fullName;
-
-    // Subjects from ViewBag
-    var subjects = ViewBag.Subjects as List<Subject>;
+    var subjects = ViewBag.Subjects as List<Subject> ?? new List<Subject>();
 }
 
-<div class="container py-5">
+<div class="ash-dashboard-page"><div class="container py-4 py-lg-5">
+    <section class="ash-dashboard-welcome"><div><span class="ash-kicker">YOUR LEARNING SPACE</span><h1>Good to see you, @firstName <span>👋</span></h1><p>Small steps every day add up. What would you like to learn today?</p></div><div class="ash-streak"><span>✦</span><strong>Keep your streak going</strong><small>Show up, learn something, repeat.</small></div></section>
+    <div class="ash-dashboard-stats"><div><span class="ash-stat-icon">▤</span><strong>@subjects.Count</strong><small>Subjects available</small></div><div><span class="ash-stat-icon stat-yellow">✎</span><strong>Practice</strong><small>Test your knowledge</small></div><div><span class="ash-stat-icon stat-green">↗</span><strong>Progress</strong><small>See how far you have come</small></div></div>
+    <section class="ash-dashboard-section"><div class="ash-dashboard-heading"><div><span class="ash-kicker">YOUR LIBRARY</span><h2>Pick a subject and get started.</h2></div><a class="ash-outline-link" asp-controller="PracticeQuestions" asp-action="Subjects">Practice questions <span>→</span></a></div>
+        @if (subjects.Any()) { <div class="ash-subject-grid">@foreach (var subject in subjects) { <a class="ash-subject-card" asp-controller="Subjects" asp-action="Explore" asp-route-id="@subject.SubjectId">@if (!string.IsNullOrEmpty(subject.ImagePath)) { <img src="@subject.ImagePath" alt="@subject.SubjectName" /> } else { <div class="ash-subject-placeholder">✦</div> }<div><span>SUBJECT</span><h3>@subject.SubjectName</h3><strong>Open learning materials <b>→</b></strong></div></a> }</div> } else { <div class="ash-empty-state"><span>✦</span><h3>Your library is getting ready.</h3><p>New subjects and materials will appear here soon.</p></div> }
+    </section>
+    <section class="ash-quick-grid"><a asp-controller="PracticeQuestions" asp-action="Subjects"><span class="ash-quick-icon icon-yellow">✎</span><div><span>KEEP GOING</span><h3>Practice questions</h3><p>Check your understanding with a quick quiz.</p></div><b>→</b></a><a asp-controller="Account" asp-action="Progress"><span class="ash-quick-icon icon-green">↗</span><div><span>YOUR JOURNEY</span><h3>View your progress</h3><p>See your results and learning activity.</p></div><b>→</b></a><button type="button" data-bs-toggle="modal" data-bs-target="#profileModal"><span class="ash-quick-icon icon-blue">◎</span><div><span>YOUR ACCOUNT</span><h3>Profile settings</h3><p>Keep your personal details up to date.</p></div><b>→</b></button></section>
+</div></div>
 
-    <h2 class="mb-1">Welcome back, @firstName!</h2>
-    <p class="mt-2">
-        Explore available subjects, boost your knowledge, and keep learning every day! Dive in, discover new ideas, and make learning exciting.
-    </p>
+<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="profileModalLabel">Your profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><div id="profileViewSection"><p><strong>Full name:</strong> <span id="userFullName">Loading...</span></p><p><strong>Email:</strong> <span id="userEmail">Loading...</span></p></div><div id="profileEditSection" style="display:none;"><label class="form-label">Full name</label><input type="text" id="editFullName" class="form-control" /><label class="form-label mt-3">Email</label><input type="text" id="editEmail" class="form-control" disabled /></div></div><div class="modal-footer"><button id="editBtn" class="btn btn-primary">Edit</button><button id="saveBtn" class="btn btn-success d-none">Save</button><button id="cancelBtn" class="btn btn-secondary d-none">Cancel</button></div></div></div></div>
 
-    <div class="row g-3">
-        @if (subjects != null && subjects.Any())
-        {
-            @foreach (var subject in subjects)
-            {
-                <div class="col-12 col-md-6">
-                    <a href="@Url.Action("Explore", "Subjects", new { id = subject.SubjectId })"
-                       class="card text-center p-4 text-decoration-none text-dark shadow-sm h-100">
-                        @if (!string.IsNullOrEmpty(subject.ImagePath))
-                        {
-                            <img src="@subject.ImagePath" alt="@subject.SubjectName" class="card-img-top mb-3">
-                        }
-                        else
-                        {
-                            <div class="card-img-top mb-3"></div>
-                        }
-                        <h5 class="fw-semibold">Explore @subject.SubjectName</h5>
-                    </a>
-                </div>
-            }
-        }
-        else
-        {
-            <p class="text-center mt-4" style="color:#b0c4de;">No subjects available yet.</p>
-        }
-
-<!-- Hardcoded cards -->
-<div class="col-12 col-md-6">
-    <a href="@Url.Action("Subjects", "PracticeQuestions")"
-       class="card text-center p-4 text-decoration-none text-dark shadow-sm h-100">
-        <img src="/Images/prac.png" alt="Practice Questions" 
-             class="card-img-top mb-3">
-        <h5 class="fw-semibold">Practice Questions</h5>
-    </a>
-</div>
-
-<div class="col-12 col-md-6">
-    <a href="@Url.Action("Progress", "Account")"
-       class="card text-center p-4 text-decoration-none text-dark shadow-sm h-100">
-        <img src="/Images/pro.png" alt="TrackingProgress" 
-             class="card-img-top mb-3">
-        <h5 class="fw-semibold">Tracking Progress</h5>
-    </a>
-</div>
-
-</div> <!-- closes row -->
-
-<!-- Profile Card -->
-<div class="col-12 col-md-6">
-    <div class="card text-center p-4 text-decoration-none text-dark shadow-sm h-100"
-         data-bs-toggle="modal" data-bs-target="#profileModal">
-        <img src="/Images/profile.png" alt="Profile" 
-             class="card-img-top mb-3">
-        <h5 class="fw-semibold">Profile</h5>
-    </div>
-</div>
-</div>
-
-
-    <!-- Profile Modal -->
-    <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-
-                <div class="modal-header">
-                    <h5 class="modal-title" id="profileModalLabel">User Profile</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-
-                <div class="modal-body">
-
-                    <!-- VIEW MODE -->
-                    <div id="profileViewSection">
-                        <p><strong>Full Name:</strong> <span id="userFullName">Loading...</span></p>
-                        <p><strong>Email:</strong> <span id="userEmail">Loading...</span></p>
-                    </div>
-
-                    <!-- EDIT MODE -->
-                    <div id="profileEditSection" style="display:none;">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" id="editFullName" class="form-control" />
-
-                        <label class="form-label mt-3">Email</label>
-                        <input type="text" id="editEmail" class="form-control" disabled />
-                    </div>
-
-                </div>
-
-                <div class="modal-footer">
-                    <button id="editBtn" class="btn btn-primary">Edit</button>
-                    <button id="saveBtn" class="btn btn-success d-none">Save</button>
-                    <button id="cancelBtn" class="btn btn-secondary d-none">Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-@section Scripts {
-        <script>
-            $(document).ready(function () {
-
-                // Load profile info when modal opens
-                $('#profileModal').on('show.bs.modal', function () {
-                    $.get('@Url.Action("GetUserInfo", "Account")', function (response) {
-                        if (response.success) {
-                            $('#userFullName').text(response.fullName);
-                            $('#userEmail').text(response.email);
-                        } else {
-                            $('#userFullName').text("N/A");
-                            $('#userEmail').text("N/A");
-                        }
-                    });
-                });
-
-                // Switch to EDIT MODE
-                $('#editBtn').click(function () {
-                    $.get('@Url.Action("GetUserInfo", "Account")', function (res) {
-                        if (res.success) {
-                            $('#editFullName').val(res.fullName);
-                            $('#editEmail').val(res.email);
-
-                            $('#profileViewSection').hide();
-                            $('#profileEditSection').show();
-
-                            $('#editBtn').hide();
-                            $('#saveBtn').removeClass('d-none');
-                            $('#cancelBtn').removeClass('d-none');
-                        }
-                    });
-                });
-
-                // SAVE update
-                $('#saveBtn').click(function () {
-                    $.post('@Url.Action("UpdateProfile", "Account")',
-                        { fullName: $('#editFullName').val() },
-                        function (res) {
-                            if (res.success) {
-                                $('#userFullName').text($('#editFullName').val());
-
-                                // return to view mode
-                                $('#profileEditSection').hide();
-                                $('#profileViewSection').show();
-                                $('#saveBtn').addClass('d-none');
-                                $('#cancelBtn').addClass('d-none');
-                                $('#editBtn').show();
-                            } else {
-                                alert("Failed to update profile.");
-                            }
-                        });
-                });
-
-                // CANCEL editing
-                $('#cancelBtn').click(function () {
-                    $('#profileEditSection').hide();
-                    $('#profileViewSection').show();
-
-                    $('#saveBtn').addClass('d-none');
-                    $('#cancelBtn').addClass('d-none');
-                    $('#editBtn').show();
-                });
-            });
-        </script>
-}
-    
-
+@section Scripts { <script>$(function(){ const url='@Url.Action("GetUserInfo", "Account")'; function load(){ $.get(url,function(r){ if(r.success){ $('#userFullName').text(r.fullName); $('#userEmail').text(r.email); $('#editFullName').val(r.fullName); $('#editEmail').val(r.email); } }); } $('#profileModal').on('show.bs.modal',load); $('#editBtn').click(function(){ $('#profileViewSection').hide(); $('#profileEditSection').show(); $('#editBtn').hide(); $('#saveBtn,#cancelBtn').removeClass('d-none'); }); $('#cancelBtn').click(function(){ $('#profileEditSection').hide(); $('#profileViewSection').show(); $('#saveBtn,#cancelBtn').addClass('d-none'); $('#editBtn').show(); }); $('#saveBtn').click(function(){ $.post('@Url.Action("UpdateProfile", "Account")',{fullName:$('#editFullName').val()},function(r){ if(r.success){ load(); $('#cancelBtn').click(); } }); }); });</script> }

@@ -1,48 +1,35 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Adams Science Hub</title>
-    <link rel="stylesheet" href="/css/site.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-</head>
-<body>
+@{
+    ViewData["Title"] = "Learn smarter with Adams Science Hub";
+}
 
-    <!-- HERO SECTION -->
-    <section class="hero">
-        <div class="hero-text">
-            <h1>Adams Science Hub</h1>
-            <p>Simplifying Science: Intelligent and Comprehensive Learning for Every Learner.</p>
-            <div class="buttons">
-                <a href="/Account/Register" class="btn register">Register</a>
-                <a href="/Account/Login" class="btn register">Login</a>
+<section class="ash-landing-hero">
+    <div class="container ash-hero-grid">
+        <div class="ash-hero-copy">
+            <span class="ash-kicker"><span class="ash-kicker-dot"></span> A learning space for Nigeria's next generation</span>
+            <h1>Understand science.<br /><em>Own your future.</em></h1>
+            <p class="ash-hero-lead">Clear notes, focused practice and progress you can see — designed to help you move from SS1 to university with confidence.</p>
+            <div class="ash-hero-actions">
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Create free account <span>→</span></a>
+                <a class="ash-text-link" asp-controller="Account" asp-action="Login">I already have an account <span>↗</span></a>
             </div>
+            <div class="ash-trust-row"><span>✓ Topic-based materials</span><span>✓ Practice questions</span><span>✓ Track your progress</span></div>
         </div>
-
-        <div class="hero-image">
-            <img src="/Images/Kris.jpg" alt="Science Illustration">
+        <div class="ash-hero-art">
+            <div class="ash-art-orbit ash-orbit-one"></div><div class="ash-art-orbit ash-orbit-two"></div>
+            <div class="ash-art-card ash-art-main"><span class="ash-art-label">TODAY'S STUDY PLAN</span><strong>Build your science streak</strong><div class="ash-progress"><span></span></div><small>3 of 5 topics complete</small></div>
+            <div class="ash-art-card ash-art-float ash-float-blue"><span>🧠</span><strong>Practice mode</strong><small>Learn by doing</small></div>
+            <div class="ash-art-card ash-art-float ash-float-gold"><span>✦</span><strong>Keep growing</strong><small>One topic at a time</small></div>
+            <div class="ash-art-spark">+</div><div class="ash-art-spark spark-two">×</div>
         </div>
+    </div>
+</section>
 
+<section class="ash-section ash-section-light"><div class="container"><div class="ash-section-heading"><div><span class="ash-kicker">Everything in one place</span><h2>Study in a way that<br /><em>works for you.</em></h2></div><p>Whether you are revising for school, preparing for an exam or starting your first university course, Adams Science Hub keeps the next step simple.</p></div><div class="ash-feature-grid">
+    <article class="ash-feature-card"><div class="ash-feature-icon icon-blue">▤</div><span class="ash-feature-number">01</span><h3>Learn by topic</h3><p>Go straight to the material you need, organised by subject and topic instead of searching everywhere.</p><a asp-controller="Account" asp-action="Register">Explore the library <span>→</span></a></article>
+    <article class="ash-feature-card"><div class="ash-feature-icon icon-yellow">✎</div><span class="ash-feature-number">02</span><h3>Practise with purpose</h3><p>Test what you know with focused questions and use every result to find what to revise next.</p><a asp-controller="Account" asp-action="Register">Try practice mode <span>→</span></a></article>
+    <article class="ash-feature-card"><div class="ash-feature-icon icon-green">↗</div><span class="ash-feature-number">03</span><h3>See your progress</h3><p>Build momentum with a clear view of your learning time, quiz performance and completed work.</p><a asp-controller="Account" asp-action="Register">Start your journey <span>→</span></a></article>
+</div></div></section>
 
-    </section>
+<section class="ash-levels-section"><div class="container ash-levels-wrap"><div><span class="ash-kicker">Made for your next milestone</span><h2>From your first<br /><em>lesson to 100 level.</em></h2></div><div class="ash-level-list"><div><span>SS1 — SS3</span><strong>Build strong foundations</strong><small>Understand the ideas behind the formulas.</small></div><div><span>UTME / WASSCE</span><strong>Prepare with confidence</strong><small>Revise smarter with targeted practice.</small></div><div><span>100 LEVEL</span><strong>Start university ready</strong><small>Keep learning beyond the classroom.</small></div></div></div></section>
 
-    <!-- ABOUT SECTION -->
-    <section class="about">
-        <h2>About Adams Science Hub</h2>
-        <p>
-            Adams Science Hub is a digital learning platform designed to make science study
-            simple, organized, and accessible for every student. It provides structured notes,
-            topic-based materials, practice questions, and smart tools to help learners prepare
-            effectively for school exams and national assessments.
-        </p>
-        <p class="founder"><strong>Founder:</strong> Adams Rasheed O.</p>
- 
-        <img src="/Images/founderpic.jpeg" alt="Adams Rasheed" class="rounded-circle mb-3" width="150" height="150">
-
-    </section>
- 
-    
-
-</body>
-</html>
+<section class="ash-founder-section"><div class="container ash-founder-wrap"><img src="/Images/founderpic.jpeg" alt="Adams Rasheed O., founder of Adams Science Hub" /><div><span class="ash-kicker">Why Adams Science Hub exists</span><h2>Science becomes easier when the path is clear.</h2><p>We are building a friendly, practical learning library for students who want to understand more, practise better and make steady progress — wherever they are in Nigeria.</p><span class="ash-founder-name">Adams Rasheed O. <small>Founder</small></span></div></div></section>
