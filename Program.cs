@@ -110,6 +110,37 @@ else
     // Apply application migrations at startup so new student-profile fields are available on Render.
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    // Older Render databases were created before EF migration history was enabled.
+    // Baseline those existing tables so EF does not try to recreate Subjects, Users, etc.
+    var connection = db.Database.GetDbConnection();
+    await connection.OpenAsync();
+    await using (var command = connection.CreateCommand())
+    {
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+                "MigrationId" character varying(150) NOT NULL,
+                "ProductVersion" character varying(32) NOT NULL,
+                CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+            );
+
+            INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+            SELECT migration."MigrationId", migration."ProductVersion"
+            FROM (VALUES
+                ('20251212184235_InitialPostgresMigration', '10.0.0'),
+                ('20251213100541_FixSubjectIdentity', '10.0.0'),
+                ('20251219155715_CloudinaryIntegration', '10.0.0'),
+                ('20260228013639_InitialCreate', '10.0.0')
+            ) AS migration("MigrationId", "ProductVersion")
+            WHERE EXISTS (
+                SELECT 1 FROM information_schema.tables
+                WHERE table_schema = 'public' AND table_name = 'Subjects'
+            )
+            ON CONFLICT ("MigrationId") DO NOTHING;
+            """;
+        await command.ExecuteNonQueryAsync();
+    }
+
     db.Database.Migrate();
     Console.WriteLine("Production application migrations applied.");
 }

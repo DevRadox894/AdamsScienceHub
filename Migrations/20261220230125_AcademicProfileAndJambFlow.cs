@@ -13,32 +13,27 @@ namespace AdamsScienceHub.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "AcademicLevel",
                 table: "Users",
-                type: "TEXT",
                 nullable: true);
 
             migrationBuilder.AddColumn<bool>(
                 name: "AcademicProfileCompleted",
                 table: "Users",
-                type: "INTEGER",
                 nullable: false,
                 defaultValue: false);
 
             migrationBuilder.AddColumn<string>(
                 name: "InstitutionName",
                 table: "Users",
-                type: "TEXT",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "InstitutionType",
                 table: "Users",
-                type: "TEXT",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "IntendedCourse",
                 table: "Users",
-                type: "TEXT",
                 nullable: true);
         }
 
