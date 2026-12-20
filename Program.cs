@@ -99,7 +99,6 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var keyDb = scope.ServiceProvider.GetRequiredService<DataProtectionKeyContext>();
-    var keyDb = scope.ServiceProvider.GetRequiredService<DataProtectionKeyContext>();
 
     db.Database.Migrate();
     keyDb.Database.Migrate();
@@ -111,6 +110,7 @@ else
     // Apply application migrations at startup so new student-profile fields are available on Render.
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var keyDb = scope.ServiceProvider.GetRequiredService<DataProtectionKeyContext>();
 
     // Older Render databases were created before EF migration history was enabled.
     // Baseline those existing tables so EF does not try to recreate Subjects, Users, etc.
