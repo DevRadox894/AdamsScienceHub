@@ -23,7 +23,43 @@ namespace AdamsScienceHub.Controllers
                 .Where(s => _db.Questions.Any(q => q.SubjectId == s.SubjectId))
                 .ToListAsync();
 
+            ViewBag.JambSubjects = subjects;
+
             return View(subjects);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> JambMock()
+        {
+            var available = await _db.Subjects.Where(s => _db.Questions.Any(q => q.SubjectId == s.SubjectId)).OrderBy(s => s.SubjectName).ToListAsync();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = int.TryParse(userId, out var id) ? await _db.Users.FindAsync(id) : null;
+            var recommendedNames = AcademicCatalog.RecommendedSubjects(user?.IntendedCourse);
+            ViewBag.RecommendedNames = recommendedNames;
+            ViewBag.Course = user?.IntendedCourse;
+            return View(available);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> StartJambMock(List<int>? subjectIds)
+        {
+            var selected = subjectIds?.Distinct().ToList() ?? new List<int>();
+            var english = await _db.Subjects.FirstOrDefaultAsync(s => s.SubjectName.ToLower().Contains("english"));
+            if (english != null && !selected.Contains(english.SubjectId)) selected.Insert(0, english.SubjectId);
+            if (selected.Count != 4)
+            {
+                TempData["Error"] = "Choose English and exactly three other subjects for a JAMB mock.";
+                return RedirectToAction("JambMock");
+            }
+
+            var random = new Random();
+            var questions = await _db.Questions.Where(q => selected.Contains(q.SubjectId)).ToListAsync();
+            var shuffled = questions.OrderBy(q => random.Next()).Take(60).ToList();
+            if (!shuffled.Any()) { TempData["Error"] = "There are no questions available for this combination yet."; return RedirectToAction("JambMock"); }
+            ViewBag.SubjectLabel = "JAMB Mock · 4 Subjects";
+            ViewBag.TimeLimit = 120;
+            ViewBag.Subject = null;
+            return View("StartQuiz", shuffled);
         }
 
         // QUIZ SETTINGS PAGE

@@ -122,6 +122,12 @@ namespace AdamsScienceHub.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AcademicLevel")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("AcademicProfileCompleted")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -129,6 +135,15 @@ namespace AdamsScienceHub.Migrations
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InstitutionName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InstitutionType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IntendedCourse")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("PasswordHash")

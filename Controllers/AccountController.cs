@@ -120,7 +120,7 @@ namespace AdamsScienceHub.Controllers
 
 
             // Redirect based on role
-            return RedirectToAction(user.Role == "Admin" ? "AdminDashboard" : "UserDashboard", "Home");
+            return RedirectToAction(user.Role == "Admin" ? "AdminDashboard" : (user.AcademicProfileCompleted ? "UserDashboard" : "AcademicProfile"), user.Role == "Admin" ? "Home" : "Account");
         }
 
         public async Task<IActionResult> Logout()
@@ -198,6 +198,48 @@ namespace AdamsScienceHub.Controllers
             _db.SaveChanges();
 
             return Json(new { success = true });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AcademicProfile()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userId, out var id)) return RedirectToAction("Login");
+            var user = await _db.Users.FindAsync(id);
+            if (user == null) return RedirectToAction("Login");
+            ViewBag.Levels = AcademicCatalog.Levels;
+            ViewBag.Courses = AcademicCatalog.Courses;
+            ViewBag.InstitutionTypes = AcademicCatalog.InstitutionTypes;
+            ViewBag.Institutions = AcademicCatalog.Institutions;
+            return View(user);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AcademicProfile(User profile)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userId, out var id)) return RedirectToAction("Login");
+            var user = await _db.Users.FindAsync(id);
+            if (user == null) return RedirectToAction("Login");
+
+            if (string.IsNullOrWhiteSpace(profile.AcademicLevel) || string.IsNullOrWhiteSpace(profile.IntendedCourse) || string.IsNullOrWhiteSpace(profile.InstitutionName) || string.IsNullOrWhiteSpace(profile.InstitutionType))
+                ModelState.AddModelError(string.Empty, "Please complete your level, course and institution details.");
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Levels = AcademicCatalog.Levels; ViewBag.Courses = AcademicCatalog.Courses;
+                ViewBag.InstitutionTypes = AcademicCatalog.InstitutionTypes; ViewBag.Institutions = AcademicCatalog.Institutions;
+                return View(user);
+            }
+
+            user.AcademicLevel = profile.AcademicLevel;
+            user.IntendedCourse = profile.IntendedCourse;
+            user.InstitutionName = profile.InstitutionName;
+            user.InstitutionType = profile.InstitutionType;
+            user.AcademicProfileCompleted = true;
+            await _db.SaveChangesAsync();
+            return RedirectToAction("UserDashboard", "Home");
         }
 
 

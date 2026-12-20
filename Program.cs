@@ -106,9 +106,11 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    // ✅ In Production, do NOT auto-run migrations to avoid file watching / descriptor limits
-    // You can apply migrations manually or via CI/CD pipeline
-    Console.WriteLine("Running in Production - automatic migrations disabled.");
+    // Apply application migrations at startup so new student-profile fields are available on Render.
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+    Console.WriteLine("Production application migrations applied.");
 }
 
 // Disable inotify watchers in production

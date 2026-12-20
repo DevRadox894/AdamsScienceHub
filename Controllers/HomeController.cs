@@ -38,6 +38,9 @@ namespace AdamsScienceHub.Controllers
             if (user == null)
                 return RedirectToAction("Login", "Account");
 
+            if (!user.AcademicProfileCompleted)
+                return RedirectToAction("AcademicProfile", "Account");
+
             ViewBag.Subjects = await _db.Subjects.ToListAsync();
 
             return View(user);

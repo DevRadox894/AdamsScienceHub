@@ -22,6 +22,11 @@ namespace AdamsScienceHub.Models
         public required string PasswordHash { get; set; }
 
         public string Role { get; set; } = "User";
+        public string? AcademicLevel { get; set; }
+        public string? IntendedCourse { get; set; }
+        public string? InstitutionName { get; set; }
+        public string? InstitutionType { get; set; }
+        public bool AcademicProfileCompleted { get; set; }
         public List<QuizResult> QuizResults { get; set; } = new List<QuizResult>();
     }
 }

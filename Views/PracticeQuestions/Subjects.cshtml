@@ -1,22 +1,8 @@
-﻿@model IEnumerable<AdamsScienceHub.Models.Subject>
+@model IEnumerable<AdamsScienceHub.Models.Subject>
+@{ ViewData["Title"] = "Practice centre"; }
 
-<div class="container py-4 user-practice-page">
-    <h2 class="practice-title">Practice Questions</h2>
-
-    <a asp-controller="Home" asp-action="UserDashboard" class="btn btn-secondary mb-3">
-        ← Back to Dashboard
-    </a>
-
-    <p class="practice-subtitle">Level up your knowledge. Select a subject to start practicing.</p>
-
-    <div class="row g-3 mt-3">
-        @foreach (var s in Model)
-        {
-            <div class="col-6 col-md-4 col-lg-3">
-                <a asp-action="Configure" asp-route-subjectId="@s.SubjectId" class="card subject-card p-3 text-center shadow-sm">
-                    <h5>@s.SubjectName</h5>
-                </a>
-            </div>
-        }
-    </div>
+<div class="container py-4 user-practice-page"><div class="ash-practice-head"><div><span class="ash-kicker">PRACTICE CENTRE</span><h1>Choose how you want to practise.</h1><p>Build confidence one topic at a time, or sit a full four-subject JAMB-style mock.</p></div><a asp-controller="Home" asp-action="UserDashboard" class="ash-outline-link">← Dashboard</a></div>
+    @if (TempData["Error"] != null) { <div class="alert alert-warning">@TempData["Error"]</div> }
+    <a asp-action="JambMock" class="ash-jamb-banner"><span class="ash-jamb-icon">CBT</span><div><span>EXAM MODE</span><h2>Full JAMB mock</h2><p>English plus three subjects · timed CBT experience · one complete result</p></div><b>Start setup →</b></a>
+    <div class="ash-practice-section"><span class="ash-kicker">SUBJECT MODE</span><h2>Practise one subject</h2><div class="row g-3 mt-1">@foreach (var s in Model) { <div class="col-6 col-md-4 col-lg-3"><a asp-action="Configure" asp-route-subjectId="@s.SubjectId" class="card subject-card p-3 text-center shadow-sm"><h5>@s.SubjectName</h5><small>Choose questions →</small></a></div> }</div></div>
 </div>

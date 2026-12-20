@@ -8,7 +8,7 @@
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>@subject?.SubjectName – Quiz</h3>
+        <h3>@(ViewBag.SubjectLabel ?? $"{subject?.SubjectName} – Quiz")</h3>
         <a asp-controller="PracticeQuestions" asp-action="Subjects" class="btn btn-outline-secondary">Exit Quiz</a>
     </div>
 
