@@ -65,9 +65,9 @@
                 @foreach (var subject in Model)
                 {
                     <div class="col-md-4 mb-3">
-                        <div class="dashboard-card p-3" style="background: #1f1f2a; border: 1px solid #44445a; border-radius: 10px; height: 100%;">
+                        <div class="dashboard-card admin-subject-card p-3" style="background: #1f1f2a; border: 1px solid #44445a; border-radius: 10px; height: 100%;">
                             <h5 style="color: #00f0ff;">@subject.SubjectName</h5>
-                            <p class="small" style="color: #b0c4de;">Subject ID: @subject.SubjectId</p>
+                            <p class="admin-subject-id small" style="color: #b0c4de;">Subject ID: @subject.SubjectId</p>
 
                             <div class="d-flex gap-1 mt-3" style="justify-content: center; flex-wrap: wrap;">
                                 <a asp-controller="AdminQuestions"

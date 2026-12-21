@@ -13,8 +13,8 @@
         <p>All uploaded topic materials (PDF) — add, edit or delete.</p>
     </div>
 
-    <div class="admin-toolbar mb-4">
-        <div class="dashboard-card" style="max-width:220px; padding: 12px 20px;">
+    <div class="admin-toolbar admin-material-toolbar mb-4">
+        <div class="dashboard-card admin-stat-card" style="max-width:220px; padding: 12px 20px;">
             Total Materials: @Model.Count()
         </div>
         <a class="btn btn-add" asp-controller="AdminMaterials" asp-action="Create">Add New Material</a>
@@ -30,7 +30,7 @@
             @foreach (var m in Model)
             {
                 <div class="col-12 col-md-6 col-lg-4">
-                    <div class="dashboard-card p-3" style="background: #1f1f2a; border: 1px solid #44445a; border-radius: 10px; height: 100%; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div class="dashboard-card admin-material-card p-3" style="background: #1f1f2a; border: 1px solid #44445a; border-radius: 10px; height: 100%; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             <h5 class="fw-bold" style="color: #00f0ff; margin-bottom: 8px;">@m.TopicTitle</h5>
                             <p class="small" style="color: #b0c4de; margin-bottom: 15px;">Subject: @m.Subject?.SubjectName</p>
