@@ -716,9 +716,13 @@ h1,h2,h3,.navbar-brand { font-family: "Space Grotesk", sans-serif; }
 
 .admin-dashboard .dashboard-card {
     width: 100%;
-    min-height: 132px;
-    align-items: flex-start;
-    justify-content: flex-end;
+    min-height: 118px;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    align-content: center;
+    column-gap: .8rem;
     padding: 1.1rem 1.25rem;
     color: var(--ash-ink);
     text-align: left;
@@ -740,14 +744,15 @@ h1,h2,h3,.navbar-brand { font-family: "Space Grotesk", sans-serif; }
     place-items: center;
     width: 42px;
     height: 42px;
-    margin-bottom: auto;
+    grid-row: 1 / span 2;
+    margin: 0;
     color: var(--ash-blue);
     background: #e9efff;
     border-radius: 13px;
     font-weight: 700;
 }
 
-.admin-dashboard .dashboard-card h5 { margin: .8rem 0 .25rem; font-size: 1rem; }
+.admin-dashboard .dashboard-card h5 { margin: 0 0 .25rem; font-size: 1rem; }
 .admin-dashboard .dashboard-card p { margin: 0; color: var(--ash-muted); font-size: .84rem; }
 
 .admin-toolbar {
