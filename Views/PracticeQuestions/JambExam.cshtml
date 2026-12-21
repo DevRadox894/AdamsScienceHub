@@ -41,7 +41,7 @@
                             @for (var local = 0; local < group.Count; local++)
                             {
                                 var page = local / 10;
-                                <button type="button" class="jamb-number @(local == 0 ? "current" : "")" data-panel="subject-panel-@g" data-page="subject-@g-page-@page">@(local + 1)</button>
+                                <button type="button" class="jamb-number @(local == 0 ? "current" : "")" data-panel="subject-panel-@g" data-page="subject-@(g)-page-@(page)">@(local + 1)</button>
                             }
                         </div>
                         <small>Green numbers are answered.</small>
@@ -52,7 +52,7 @@
                         {
                             var pageStart = page * 10;
                             var pageQuestions = group.Skip(pageStart).Take(10).ToList();
-                            <div id="subject-@g-page-@page" class="jamb-question-page @(page == 0 ? "active" : "d-none")">
+                            <div id="subject-@(g)-page-@(page)" class="jamb-question-page @(page == 0 ? "active" : "d-none")">
                                 @for (var localOffset = 0; localOffset < pageQuestions.Count; localOffset++)
                                 {
                                     var question = pageQuestions[localOffset];
