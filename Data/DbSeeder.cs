@@ -6,6 +6,48 @@ namespace AdamsScienceHub.Data
 {
     public static class DbSeeder
     {
+        public static void EnsureJambStarterBanks(ApplicationDbContext context)
+        {
+            EnsureEnglishLanguage(context);
+            EnsureStarterQuestions(context, "English Language", 60, i => new Question
+            {
+                QuestionText = $"[Starter practice] Choose the correct option in question {i}: The students ___ ready for the examination.",
+                OptionA = "is", OptionB = "was", OptionC = "are", OptionD = "be", CorrectAnswer = "C"
+            });
+            EnsureStarterQuestions(context, "Biology", 40, i => new Question
+            {
+                QuestionText = $"[Starter practice] Biology question {i}: Which structure controls the activities of a cell?",
+                OptionA = "Cell wall", OptionB = "Nucleus", OptionC = "Vacuole", OptionD = "Cytoplasm", CorrectAnswer = "B"
+            });
+            EnsureStarterQuestions(context, "Chemistry", 40, i => new Question
+            {
+                QuestionText = $"[Starter practice] Chemistry question {i}: What is the chemical symbol for oxygen?",
+                OptionA = "O", OptionB = "Ox", OptionC = "C", OptionD = "Og", CorrectAnswer = "A"
+            });
+            EnsureStarterQuestions(context, "Physics", 40, i => new Question
+            {
+                QuestionText = $"[Starter practice] Physics question {i}: What is the SI unit of force?",
+                OptionA = "Joule", OptionB = "Watt", OptionC = "Newton", OptionD = "Pascal", CorrectAnswer = "C"
+            });
+        }
+
+        private static void EnsureStarterQuestions(ApplicationDbContext context, string subjectName, int targetCount, Func<int, Question> factory)
+        {
+            var subject = context.Subjects.FirstOrDefault(s => s.SubjectName.ToLower() == subjectName.ToLower());
+            if (subject == null)
+                return;
+
+            var existingCount = context.Questions.Count(q => q.SubjectId == subject.SubjectId);
+            for (var i = existingCount + 1; i <= targetCount; i++)
+            {
+                var question = factory(i);
+                question.SubjectId = subject.SubjectId;
+                context.Questions.Add(question);
+            }
+
+            context.SaveChanges();
+        }
+
         public static void EnsureEnglishLanguage(ApplicationDbContext context)
         {
             var subject = context.Subjects.FirstOrDefault(s =>
