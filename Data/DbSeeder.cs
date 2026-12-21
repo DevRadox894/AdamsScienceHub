@@ -72,6 +72,7 @@ namespace AdamsScienceHub.Data
             {
                 material.FilePath = "/notes/biology-living-organisms.html";
                 material.VideoUrl = null;
+                material.UploadedAt = DateTime.UtcNow;
                 context.Materials.Update(material);
             }
 
