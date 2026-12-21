@@ -10,6 +10,7 @@ namespace AdamsScienceHub.Data
         {
             EnsureEnglishLanguage(context);
             EnsureStarterEnglishNote(context);
+            EnsureStarterBiologyNote(context);
             EnsureStarterQuestions(context, "English Language", 60, i => new Question
             {
                 QuestionText = $"[Starter practice] Choose the correct option in question {i}: The students ___ ready for the examination.",
@@ -43,6 +44,22 @@ namespace AdamsScienceHub.Data
                 SubjectId = subject.SubjectId,
                 TopicTitle = "Subject-Verb Agreement",
                 FilePath = "/notes/english-subject-verb-agreement.html",
+                UploadedAt = DateTime.UtcNow
+            });
+            context.SaveChanges();
+        }
+
+        private static void EnsureStarterBiologyNote(ApplicationDbContext context)
+        {
+            var subject = context.Subjects.FirstOrDefault(s => s.SubjectName.ToLower() == "biology");
+            if (subject == null || context.Materials.Any(m => m.SubjectId == subject.SubjectId && m.TopicTitle == "Living Organisms"))
+                return;
+
+            context.Materials.Add(new Material
+            {
+                SubjectId = subject.SubjectId,
+                TopicTitle = "Living Organisms",
+                FilePath = "/notes/biology-living-organisms.html",
                 UploadedAt = DateTime.UtcNow
             });
             context.SaveChanges();
