@@ -101,6 +101,7 @@ if (app.Environment.IsDevelopment())
     var keyDb = scope.ServiceProvider.GetRequiredService<DataProtectionKeyContext>();
 
     db.Database.Migrate();
+    DbSeeder.EnsureEnglishLanguage(db);
     keyDb.Database.Migrate();
 
     DbSeeder.SeedAdmin(db);
@@ -178,6 +179,9 @@ else
     }
 
     db.Database.Migrate();
+
+    // Data-protection keys are also stored in the shared PostgreSQL database.
+    DbSeeder.EnsureEnglishLanguage(db);
 
     // Data-protection keys are also stored in the shared PostgreSQL database.
     // Baseline older deployments that already have this table, then apply any
