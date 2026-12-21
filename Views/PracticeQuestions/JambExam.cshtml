@@ -4,16 +4,15 @@
 @{
     ViewData["Title"] = "JAMB Mock Examination";
     var groups = Model.GroupBy(q => q.Subject?.SubjectName ?? "Subject").ToList();
-    var totalQuestions = Model.Count;
     var globalIndex = 0;
 }
 
-<div class="container py-4 jamb-exam-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+<div class="container-fluid py-4 jamb-exam-page">
+    <div class="jamb-exam-header">
         <div>
             <span class="ash-kicker">JAMB CBT EXAMINATION</span>
-            <h1 class="mb-1">Full four-subject mock</h1>
-            <p class="text-muted mb-0">180 questions · one 120-minute timer · English plus three selected subjects</p>
+            <h1>Full four-subject mock</h1>
+            <p>180 questions · one 120-minute timer · English plus three selected subjects</p>
         </div>
         <div class="jamb-timer"><span>TIME LEFT</span><strong id="timeDisplay">120:00</strong></div>
     </div>
@@ -32,76 +31,128 @@
         @for (var g = 0; g < groups.Count; g++)
         {
             var group = groups[g].ToList();
+            var pageCount = (int)Math.Ceiling(group.Count / 10.0);
             <section id="subject-panel-@g" class="jamb-subject-panel @(g == 0 ? "active" : "d-none")">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2>@groups[g].Key</h2>
-                    <span class="text-muted">@group.Count questions</span>
-                </div>
-                <div class="jamb-question-nav mb-4">
-                    @for (var local = 0; local < group.Count; local++)
-                    {
-                        <button type="button" class="jamb-number" data-target="jamb-question-@globalIndex">@(local + 1)</button>
-                        globalIndex++;
-                    }
-                </div>
-                @{ globalIndex -= group.Count; }
+                <div class="jamb-subject-title"><h2>@groups[g].Key</h2><span>@group.Count questions</span></div>
+                <div class="jamb-workspace">
+                    <aside class="jamb-palette">
+                        <strong>Questions</strong>
+                        <div class="jamb-number-grid">
+                            @for (var local = 0; local < group.Count; local++)
+                            {
+                                var page = local / 10;
+                                <button type="button" class="jamb-number @(local == 0 ? "current" : "")" data-panel="subject-panel-@g" data-page="subject-@g-page-@page">@(local + 1)</button>
+                            }
+                        </div>
+                        <small>Green numbers are answered.</small>
+                    </aside>
 
-                @for (var local = 0; local < group.Count; local++)
-                {
-                    var question = group[local];
-                    var index = globalIndex++;
-                    <article id="jamb-question-@index" class="card p-4 mb-3 jamb-question-card">
-                        <input type="hidden" name="QuestionIds[@index]" value="@question.QuestionId" />
-                        <h5 class="card-title">@(local + 1). @Html.Raw(question.QuestionText.Replace("[blank]", "<span class='blank'></span>"))</h5>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="UserAnswers[@index]" value="A" id="jamb-@index-A"><label class="form-check-label" for="jamb-@index-A">A. @question.OptionA</label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="UserAnswers[@index]" value="B" id="jamb-@index-B"><label class="form-check-label" for="jamb-@index-B">B. @question.OptionB</label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="UserAnswers[@index]" value="C" id="jamb-@index-C"><label class="form-check-label" for="jamb-@index-C">C. @question.OptionC</label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="UserAnswers[@index]" value="D" id="jamb-@index-D"><label class="form-check-label" for="jamb-@index-D">D. @question.OptionD</label></div>
-                    </article>
-                }
+                    <div class="jamb-question-area">
+                        @for (var page = 0; page < pageCount; page++)
+                        {
+                            var pageStart = page * 10;
+                            var pageQuestions = group.Skip(pageStart).Take(10).ToList();
+                            <div id="subject-@g-page-@page" class="jamb-question-page @(page == 0 ? "active" : "d-none")">
+                                @for (var localOffset = 0; localOffset < pageQuestions.Count; localOffset++)
+                                {
+                                    var question = pageQuestions[localOffset];
+                                    var local = pageStart + localOffset;
+                                    var index = globalIndex++;
+                                    <article class="card jamb-question-card">
+                                        <input type="hidden" name="QuestionIds[@index]" value="@question.QuestionId" />
+                                        <h5>@(local + 1). @Html.Raw(question.QuestionText.Replace("[blank]", "<span class='blank'></span>"))</h5>
+                                        <label class="jamb-option"><input type="radio" name="UserAnswers[@index]" value="A" data-panel="subject-panel-@g" data-question="@local"> <span>A. @question.OptionA</span></label>
+                                        <label class="jamb-option"><input type="radio" name="UserAnswers[@index]" value="B" data-panel="subject-panel-@g" data-question="@local"> <span>B. @question.OptionB</span></label>
+                                        <label class="jamb-option"><input type="radio" name="UserAnswers[@index]" value="C" data-panel="subject-panel-@g" data-question="@local"> <span>C. @question.OptionC</span></label>
+                                        <label class="jamb-option"><input type="radio" name="UserAnswers[@index]" value="D" data-panel="subject-panel-@g" data-question="@local"> <span>D. @question.OptionD</span></label>
+                                    </article>
+                                }
+                                <div class="jamb-page-controls">
+                                    <button type="button" class="btn btn-outline-primary jamb-prev" @(page == 0 ? "disabled" : "")>← Previous</button>
+                                    <span>Questions @(pageStart + 1)–@(Math.Min(pageStart + 10, group.Count)) of @group.Count</span>
+                                    @if (page < pageCount - 1)
+                                    {
+                                        <button type="button" class="btn btn-primary jamb-next">Next →</button>
+                                    }
+                                    else if (g < groups.Count - 1)
+                                    {
+                                        <button type="button" class="btn btn-primary jamb-next-subject" data-next-panel="subject-panel-@(g + 1)">Next subject →</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-success" onclick="return confirmJambSubmit()">Submit exam</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
             </section>
         }
-
-        <div class="d-flex justify-content-between align-items-center mt-4">
-            <span class="text-muted">Answer all subjects before submitting.</span>
-            <button type="submit" class="btn btn-success btn-lg" onclick="return confirmJambSubmit()">Submit full JAMB mock</button>
-        </div>
     </form>
 </div>
 
 <style>
-    .jamb-exam-page h1 { color: #142344; font-weight: 750; }
-    .jamb-timer { background: #142344; color: white; border-radius: 14px; padding: 10px 18px; text-align: center; min-width: 120px; }
+    .jamb-exam-page { max-width: none; padding-left: 3.2rem; padding-right: 3.2rem; }
+    .jamb-exam-header { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    .jamb-exam-header h1 { color: #142344; font-weight: 750; margin: 4px 0; }
+    .jamb-exam-header p { color: #65718c; margin: 0; }
+    .jamb-timer { background: #142344; color: white; border-radius: 14px; padding: 10px 20px; text-align: center; min-width: 130px; }
     .jamb-timer span { display: block; font-size: .68rem; letter-spacing: .12em; color: #b9c8f4; }
     .jamb-timer strong { font-size: 1.5rem; }
     .jamb-subject-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 14px; }
     .jamb-subject-tab { border: 1px solid #c8d7ff; background: white; color: #2455d6; border-radius: 999px; padding: 10px 18px; font-weight: 700; }
     .jamb-subject-tab.active { background: linear-gradient(90deg, #3165e8, #10b5d4); color: white; border-color: transparent; }
-    .jamb-subject-panel h2 { color: #142344; font-weight: 700; }
-    .jamb-question-nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    .jamb-number { width: 34px; height: 34px; border: 1px solid #c8d7ff; background: white; color: #2455d6; border-radius: 7px; }
+    .jamb-subject-title { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 12px; }
+    .jamb-subject-title h2 { color: #142344; font-weight: 700; margin: 0; }
+    .jamb-subject-title span { color: #65718c; }
+    .jamb-workspace { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .jamb-palette { position: sticky; top: 18px; background: #f5f8ff; border: 1px solid #dbe5ff; border-radius: 14px; padding: 16px; }
+    .jamb-palette strong { display: block; color: #142344; margin-bottom: 12px; }
+    .jamb-number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .jamb-number { width: 30px; height: 30px; border: 1px solid #b9cdfd; background: white; color: #2455d6; border-radius: 7px; padding: 0; }
+    .jamb-number.current { background: #3165e8; color: white; }
     .jamb-number.answered { background: #d9f7e6; border-color: #42b978; color: #16733d; }
-    .jamb-question-card { border: 1px solid #e0e7f7; border-radius: 14px; }
-    .jamb-question-card .form-check { padding: 9px 12px 9px 34px; border-radius: 8px; }
-    .jamb-question-card .form-check:hover { background: #f2f6ff; }
+    .jamb-palette small { display: block; color: #65718c; margin-top: 14px; line-height: 1.4; }
+    .jamb-question-card { border: 1px solid #dfe7f7; border-radius: 14px; padding: 22px; margin-bottom: 14px; }
+    .jamb-question-card h5 { color: #142344; margin-bottom: 14px; }
+    .jamb-option { display: flex; align-items: center; gap: 10px; background: #f5f8ff; border: 1px solid #dbe5ff; border-radius: 9px; padding: 11px 14px; margin: 8px 0; cursor: pointer; }
+    .jamb-option:hover { background: #edf3ff; border-color: #9ab8ff; }
+    .jamb-option input { accent-color: #3165e8; }
+    .jamb-page-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; color: #65718c; }
+    @@media (max-width: 800px) { .jamb-exam-page { padding-left: 1rem; padding-right: 1rem; } .jamb-workspace { grid-template-columns: 1fr; } .jamb-palette { position: static; } .jamb-number-grid { grid-template-columns: repeat(10, 1fr); } }
+    @@media (max-width: 520px) { .jamb-exam-header { align-items: flex-start; flex-direction: column; } .jamb-page-controls { flex-wrap: wrap; } }
 </style>
 
 <script>
-    const tabs = [...document.querySelectorAll('.jamb-subject-tab')];
-    const panels = [...document.querySelectorAll('.jamb-subject-panel')];
-    tabs.forEach(tab => tab.addEventListener('click', () => {
-        tabs.forEach(item => item.classList.toggle('active', item === tab));
-        panels.forEach(panel => panel.classList.toggle('d-none', panel.id !== tab.dataset.panel));
+    const subjectTabs = [...document.querySelectorAll('.jamb-subject-tab')];
+    const subjectPanels = [...document.querySelectorAll('.jamb-subject-panel')];
+    function openPage(panel, pageId) {
+        panel.querySelectorAll('.jamb-question-page').forEach(page => page.classList.toggle('d-none', page.id !== pageId));
+        panel.querySelectorAll('.jamb-number').forEach(number => number.classList.toggle('current', number.dataset.page === pageId));
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openSubject(panelId) {
+        subjectTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.panel === panelId));
+        subjectPanels.forEach(panel => panel.classList.toggle('d-none', panel.id !== panelId));
+        const panel = document.getElementById(panelId);
+        const firstPage = panel.querySelector('.jamb-question-page');
+        if (firstPage) openPage(panel, firstPage.id);
+    }
+    subjectTabs.forEach(tab => tab.addEventListener('click', () => openSubject(tab.dataset.panel)));
+    document.querySelectorAll('.jamb-number').forEach(number => number.addEventListener('click', () => openPage(document.getElementById(number.dataset.panel), number.dataset.page)));
+    document.querySelectorAll('.jamb-next, .jamb-prev').forEach(button => button.addEventListener('click', () => {
+        const panel = button.closest('.jamb-subject-panel');
+        const pages = [...panel.querySelectorAll('.jamb-question-page')];
+        const current = pages.findIndex(page => !page.classList.contains('d-none'));
+        const next = current + (button.classList.contains('jamb-next') ? 1 : -1);
+        if (pages[next]) openPage(panel, pages[next].id);
     }));
-
-    document.querySelectorAll('input[type=radio]').forEach(input => input.addEventListener('change', () => {
-        const card = input.closest('.jamb-question-card');
-        const number = document.querySelector(`.jamb-number[data-target="${card.id}"]`);
+    document.querySelectorAll('.jamb-next-subject').forEach(button => button.addEventListener('click', () => openSubject(button.dataset.nextPanel)));
+    document.querySelectorAll('.jamb-option input').forEach(input => input.addEventListener('change', () => {
+        const panel = document.getElementById(input.dataset.panel);
+        const number = panel.querySelector(`.jamb-number:nth-child(${Number(input.dataset.question) + 1})`);
         if (number) number.classList.add('answered');
-    }));
-    document.querySelectorAll('.jamb-number').forEach(button => button.addEventListener('click', () => {
-        document.getElementById(button.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
 
     let remaining = 120 * 60;
@@ -113,9 +164,9 @@
         if (remaining <= 0) { clearInterval(timer); document.getElementById('jambExamForm').submit(); }
         remaining--;
     }, 1000);
-
     function confirmJambSubmit() {
-        const answered = document.querySelectorAll('input[type=radio]:checked').length;
-        return answered === @totalQuestions || confirm(`You have answered ${answered} of @totalQuestions questions. Submit anyway?`);
+        const answered = document.querySelectorAll('.jamb-option input:checked').length;
+        const total = @Model.Count;
+        return answered === total || confirm(`You have answered ${answered} of ${total} questions. Submit anyway?`);
     }
 </script>
