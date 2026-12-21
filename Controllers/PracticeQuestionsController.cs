@@ -94,7 +94,10 @@ namespace AdamsScienceHub.Controllers
                     continue;
                 }
 
-                examQuestions.AddRange(subjectQuestions.OrderBy(_ => random.Next()).Take(required));
+                var selectedQuestions = subjectQuestions.OrderBy(_ => random.Next()).Take(required).ToList();
+                foreach (var question in selectedQuestions)
+                    question.Subject = subject;
+                examQuestions.AddRange(selectedQuestions);
             }
 
             if (missing.Any())
@@ -107,7 +110,7 @@ namespace AdamsScienceHub.Controllers
             ViewBag.TimeLimit = 120;
             ViewBag.Subject = null;
             ViewBag.ExamMode = "JAMB";
-            return View("StartQuiz", examQuestions);
+            return View("JambExam", examQuestions);
         }
 
         // QUIZ SETTINGS PAGE
