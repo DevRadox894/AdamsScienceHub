@@ -682,7 +682,7 @@ h1,h2,h3,.navbar-brand { font-family: "Space Grotesk", sans-serif; }
 /* Admin workspace refresh */
 .admin-container {
     min-height: calc(100vh - 152px);
-    padding: clamp(1.5rem, 4vw, 3.25rem) max(1rem, 6vw);
+    padding: clamp(1.25rem, 3vw, 2.25rem) max(1rem, 5vw) 2.75rem;
     color: var(--ash-ink);
     background: linear-gradient(180deg, #f7f9fc 0%, #f2f6ff 100%);
 }
@@ -713,10 +713,10 @@ h1,h2,h3,.navbar-brand { font-family: "Space Grotesk", sans-serif; }
 
 .admin-dashboard .dashboard-card {
     width: 100%;
-    min-height: 150px;
+    min-height: 132px;
     align-items: flex-start;
     justify-content: flex-end;
-    padding: 1.4rem;
+    padding: 1.1rem 1.25rem;
     color: var(--ash-ink);
     text-align: left;
     text-decoration: none;
@@ -744,8 +744,28 @@ h1,h2,h3,.navbar-brand { font-family: "Space Grotesk", sans-serif; }
     font-weight: 700;
 }
 
-.admin-dashboard .dashboard-card h5 { margin: 1.2rem 0 .3rem; font-size: 1.1rem; }
+.admin-dashboard .dashboard-card h5 { margin: .8rem 0 .25rem; font-size: 1rem; }
 .admin-dashboard .dashboard-card p { margin: 0; color: var(--ash-muted); font-size: .84rem; }
+
+.admin-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.admin-stat-row { display: flex; align-items: center; justify-content: flex-start !important; }
+.admin-stat-row .dashboard-card {
+    width: auto;
+    min-width: 190px;
+    min-height: auto;
+    padding: .85rem 1.1rem !important;
+    text-align: left;
+    box-shadow: none !important;
+}
+
+.admin-stat-row .dashboard-card::before { display: none; }
 
 .admin-container > form,
 .admin-container > .card,
@@ -825,6 +845,8 @@ h1,h2,h3,.navbar-brand { font-family: "Space Grotesk", sans-serif; }
     .admin-container { padding: 1.25rem .8rem 2rem; }
     .admin-dashboard { margin-inline: 0; }
     .admin-dashboard .dashboard-card { min-height: 130px; }
+    .admin-toolbar { align-items: stretch; flex-direction: column; }
+    .admin-toolbar > * { width: 100%; }
     .admin-table { min-width: 620px; }
     .admin-container > form { padding: 1rem; }
 }
