@@ -57,21 +57,57 @@ namespace AdamsScienceHub.Controllers
                 return RedirectToAction(nameof(JambMock));
             }
 
-            var selected = new List<int> { english.SubjectId };
-            selected.AddRange(selectedScience.Where(id => id != english.SubjectId));
-
-            var random = new Random();
-            var questions = await _db.Questions.Where(q => selected.Contains(q.SubjectId)).ToListAsync();
-            var shuffled = questions.OrderBy(q => random.Next()).Take(60).ToList();
-            if (!shuffled.Any())
+            var subjectPlan = new List<(Subject Subject, int Required)>
             {
-                TempData["Error"] = "There are no questions available for this subject combination yet.";
+                (english, 60)
+            };
+
+            var scienceSubjects = await _db.Subjects
+                .Where(s => selectedScience.Contains(s.SubjectId) && s.SubjectId != english.SubjectId)
+                .ToListAsync();
+
+            foreach (var subjectId in selectedScience.Where(id => id != english.SubjectId))
+            {
+                var subject = scienceSubjects.FirstOrDefault(s => s.SubjectId == subjectId);
+                if (subject != null)
+                    subjectPlan.Add((subject, 40));
+            }
+
+            if (subjectPlan.Count != 4)
+            {
+                TempData["Error"] = "One of the selected subjects could not be found. Please choose the subjects again.";
                 return RedirectToAction(nameof(JambMock));
             }
+
+            var random = new Random();
+            var examQuestions = new List<Question>();
+            var missing = new List<string>();
+            foreach (var (subject, required) in subjectPlan)
+            {
+                var subjectQuestions = await _db.Questions
+                    .Where(q => q.SubjectId == subject.SubjectId)
+                    .ToListAsync();
+
+                if (subjectQuestions.Count < required)
+                {
+                    missing.Add($"{subject.SubjectName}: {subjectQuestions.Count}/{required}");
+                    continue;
+                }
+
+                examQuestions.AddRange(subjectQuestions.OrderBy(_ => random.Next()).Take(required));
+            }
+
+            if (missing.Any())
+            {
+                TempData["Error"] = "This full JAMB mock needs 60 English questions and 40 questions per other subject. Missing: " + string.Join(", ", missing);
+                return RedirectToAction(nameof(JambMock));
+            }
+
             ViewBag.SubjectLabel = "JAMB Mock · 4 Subjects";
             ViewBag.TimeLimit = 120;
             ViewBag.Subject = null;
-            return View("StartQuiz", shuffled);
+            ViewBag.ExamMode = "JAMB";
+            return View("StartQuiz", examQuestions);
         }
 
         // QUIZ SETTINGS PAGE
@@ -138,7 +174,46 @@ namespace AdamsScienceHub.Controllers
                     score++;
             }
 
+            var submittedQuestions = _db.Questions
+                .Include(q => q.Subject)
+                .Where(q => QuestionIds.Contains(q.QuestionId))
+                .ToList();
+            var isJamb = Request.Form["ExamMode"] == "JAMB";
             double percentage = total == 0 ? 0 : (score * 100.0 / total);
+
+            if (isJamb)
+            {
+                ViewBag.IsJamb = true;
+                ViewBag.JambTotalScore = submittedQuestions
+                    .GroupBy(q => q.SubjectId)
+                    .Sum(group =>
+                    {
+                        var correct = group.Count(q =>
+                        {
+                            var index = QuestionIds.IndexOf(q.QuestionId);
+                            return index >= 0 && index < UserAnswers.Count && UserAnswers[index] == q.CorrectAnswer;
+                        });
+                        return correct * 100.0 / group.Count();
+                    });
+                ViewBag.JambSubjectScores = submittedQuestions
+                    .GroupBy(q => q.SubjectId)
+                    .Select(group =>
+                    {
+                        var correct = group.Count(q =>
+                        {
+                            var index = QuestionIds.IndexOf(q.QuestionId);
+                            return index >= 0 && index < UserAnswers.Count && UserAnswers[index] == q.CorrectAnswer;
+                        });
+                        return new JambSubjectScore
+                        {
+                            SubjectName = group.First().Subject?.SubjectName ?? "Subject",
+                            Correct = correct,
+                            Total = group.Count(),
+                            Score = correct * 100.0 / group.Count()
+                        };
+                    })
+                    .ToList();
+            }
 
             ViewBag.Score = score;
             ViewBag.Total = total;

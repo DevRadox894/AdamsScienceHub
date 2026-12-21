@@ -23,6 +23,19 @@
                         <!-- Score -->
                         <h4 class="mb-3" style="font-weight: 600">SCORE</h4>
 
+                        @if (ViewBag.IsJamb == true)
+                        {
+                            <div class="alert alert-primary">
+                                <strong>Estimated JAMB-style total: @Math.Round((double)ViewBag.JambTotalScore, 0) / 400</strong>
+                            </div>
+                            <div class="row g-2 mb-4">
+                                @foreach (var subjectScore in (IEnumerable<AdamsScienceHub.Models.JambSubjectScore>)ViewBag.JambSubjectScores)
+                                {
+                                    <div class="col-6 col-md-3"><div class="border rounded p-2"><strong>@subjectScore.SubjectName</strong><br />@Math.Round(subjectScore.Score, 0) / 100</div></div>
+                                }
+                            </div>
+                        }
+
                         <!-- Correct / Wrong -->
                         <div class="d-flex justify-content-around mb-4">
                             <div>

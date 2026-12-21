@@ -20,6 +20,7 @@
     }
 
     <form method="post" asp-action="SubmitQuiz" id="quizForm">
+        <input type="hidden" name="ExamMode" value="@(ViewBag.ExamMode ?? "")" />
         <input type="hidden" name="SubjectId" value="@subject?.SubjectId" />
         <input type="hidden" id="currentPage" value="1" />
 
