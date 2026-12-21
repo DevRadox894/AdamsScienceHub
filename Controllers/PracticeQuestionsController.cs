@@ -43,19 +43,31 @@ namespace AdamsScienceHub.Controllers
         [HttpPost]
         public async Task<IActionResult> StartJambMock(List<int>? subjectIds)
         {
-            var selected = subjectIds?.Distinct().ToList() ?? new List<int>();
-            var english = await _db.Subjects.FirstOrDefaultAsync(s => s.SubjectName.ToLower().Contains("english"));
-            if (english != null && !selected.Contains(english.SubjectId)) selected.Insert(0, english.SubjectId);
-            if (selected.Count != 4)
+            var selectedScience = subjectIds?.Distinct().ToList() ?? new List<int>();
+            if (selectedScience.Count != 3)
             {
-                TempData["Error"] = "Choose English and exactly three other subjects for a JAMB mock.";
-                return RedirectToAction("JambMock");
+                TempData["Error"] = "Choose exactly three science subjects for the mock.";
+                return RedirectToAction(nameof(JambMock));
             }
+
+            var english = await _db.Subjects.FirstOrDefaultAsync(s => s.SubjectName.ToLower().Contains("english"));
+            if (english == null)
+            {
+                TempData["Error"] = "English Language is not available yet. Please contact the administrator.";
+                return RedirectToAction(nameof(JambMock));
+            }
+
+            var selected = new List<int> { english.SubjectId };
+            selected.AddRange(selectedScience.Where(id => id != english.SubjectId));
 
             var random = new Random();
             var questions = await _db.Questions.Where(q => selected.Contains(q.SubjectId)).ToListAsync();
             var shuffled = questions.OrderBy(q => random.Next()).Take(60).ToList();
-            if (!shuffled.Any()) { TempData["Error"] = "There are no questions available for this combination yet."; return RedirectToAction("JambMock"); }
+            if (!shuffled.Any())
+            {
+                TempData["Error"] = "There are no questions available for this subject combination yet.";
+                return RedirectToAction(nameof(JambMock));
+            }
             ViewBag.SubjectLabel = "JAMB Mock · 4 Subjects";
             ViewBag.TimeLimit = 120;
             ViewBag.Subject = null;
