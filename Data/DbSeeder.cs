@@ -9,6 +9,7 @@ namespace AdamsScienceHub.Data
         public static void EnsureJambStarterBanks(ApplicationDbContext context)
         {
             EnsureEnglishLanguage(context);
+            EnsureStarterEnglishNote(context);
             EnsureStarterQuestions(context, "English Language", 60, i => new Question
             {
                 QuestionText = $"[Starter practice] Choose the correct option in question {i}: The students ___ ready for the examination.",
@@ -29,6 +30,22 @@ namespace AdamsScienceHub.Data
                 QuestionText = $"[Starter practice] Physics question {i}: What is the SI unit of force?",
                 OptionA = "Joule", OptionB = "Watt", OptionC = "Newton", OptionD = "Pascal", CorrectAnswer = "C"
             });
+        }
+
+        private static void EnsureStarterEnglishNote(ApplicationDbContext context)
+        {
+            var subject = context.Subjects.FirstOrDefault(s => s.SubjectName.ToLower() == "english language");
+            if (subject == null || context.Materials.Any(m => m.SubjectId == subject.SubjectId && m.TopicTitle == "Subject-Verb Agreement"))
+                return;
+
+            context.Materials.Add(new Material
+            {
+                SubjectId = subject.SubjectId,
+                TopicTitle = "Subject-Verb Agreement",
+                FilePath = "/notes/english-subject-verb-agreement.html",
+                UploadedAt = DateTime.UtcNow
+            });
+            context.SaveChanges();
         }
 
         private static void EnsureStarterQuestions(ApplicationDbContext context, string subjectName, int targetCount, Func<int, Question> factory)

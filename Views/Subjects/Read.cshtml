@@ -3,6 +3,7 @@
     ViewData["Title"] = Model.TopicTitle;
     var siblings = ViewBag.Siblings as List<AdamsScienceHub.Models.Material>;
     var index = (int)ViewBag.Index;
+    var isHtmlNote = Model.FilePath.EndsWith(".html", StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="container py-4">
@@ -21,6 +22,14 @@
         </div>
     </div>
 
+    @if (isHtmlNote)
+    {
+        <div class="card p-0 overflow-hidden">
+            <iframe src="@Model.FilePath" title="@Model.TopicTitle" style="width:100%; min-height:780px; border:0;"></iframe>
+        </div>
+    }
+    else
+    {
     <div class="row">
         <!-- PDF Viewer -->
         <div class="col-12 col-lg-9 mb-3">
@@ -64,9 +73,12 @@
             }
         </div>
     </div>
+    }
 </div>
 
 @section Scripts {
+    @if (!isHtmlNote)
+    {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.7.107/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.7.107/pdf.worker.min.js"></script>
 
@@ -142,4 +154,5 @@
 
         window.addEventListener('resize', () => renderPage(pageNum));
     </script>
+    }
 }
