@@ -119,8 +119,13 @@ namespace AdamsScienceHub.Controllers
             );
 
 
-            // Redirect based on role
-            return RedirectToAction(user.Role == "Admin" ? "AdminDashboard" : (user.AcademicProfileCompleted ? "UserDashboard" : "AcademicProfile"), user.Role == "Admin" ? "Home" : "Account");
+            // Redirect based on role and the actual controller that owns the action.
+            if (user.Role == "Admin")
+                return RedirectToAction("AdminDashboard", "Home");
+
+            return user.AcademicProfileCompleted
+                ? RedirectToAction("UserDashboard", "Home")
+                : RedirectToAction("AcademicProfile", "Account");
         }
 
         public async Task<IActionResult> Logout()
