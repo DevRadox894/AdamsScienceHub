@@ -52,16 +52,29 @@ namespace AdamsScienceHub.Data
         private static void EnsureStarterBiologyNote(ApplicationDbContext context)
         {
             var subject = context.Subjects.FirstOrDefault(s => s.SubjectName.ToLower() == "biology");
-            if (subject == null || context.Materials.Any(m => m.SubjectId == subject.SubjectId && m.TopicTitle == "Living Organisms"))
+            if (subject == null)
                 return;
 
-            context.Materials.Add(new Material
+            var material = context.Materials.FirstOrDefault(m =>
+                m.SubjectId == subject.SubjectId && m.TopicTitle == "Living Organisms");
+
+            if (material == null)
             {
-                SubjectId = subject.SubjectId,
-                TopicTitle = "Living Organisms",
-                FilePath = "/notes/biology-living-organisms.html",
-                UploadedAt = DateTime.UtcNow
-            });
+                context.Materials.Add(new Material
+                {
+                    SubjectId = subject.SubjectId,
+                    TopicTitle = "Living Organisms",
+                    FilePath = "/notes/biology-living-organisms.html",
+                    UploadedAt = DateTime.UtcNow
+                });
+            }
+            else if (material.FilePath != "/notes/biology-living-organisms.html")
+            {
+                material.FilePath = "/notes/biology-living-organisms.html";
+                material.VideoUrl = null;
+                context.Materials.Update(material);
+            }
+
             context.SaveChanges();
         }
 
